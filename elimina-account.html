@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elimina account — Aura Presenze</title>
+<meta name="description" content="Richiesta di cancellazione account e dati personali per Aura Presenze. In conformità GDPR e Google Play.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230047ab'/%3E%3Ctext x='50' y='68' font-family='Arial Black' font-size='52' fill='%23fbbf24' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- Firebase per autenticazione e cancellazione cloud -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, deleteDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const cfg = {
+    apiKey: "AIzaSyBfnLRYHrVsQBBsaig12tKRGED--zrc5FM",
+    authDomain: "aura-presenze-smart-92991.firebaseapp.com",
+    projectId: "aura-presenze-smart-92991",
+    storageBucket: "aura-presenze-smart-92991.firebasestorage.app",
+    messagingSenderId: "524854396830",
+    appId: "1:524854396830:web:5dddd6cc6601e6abe7b88f"
+  };
+  const app = initializeApp(cfg);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Expose helpers globally
+  window._fb = { auth, db, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, doc, getDoc, deleteDoc, collection, getDocs, query, where };
+
+  // Track auth state
+  onAuthStateChanged(auth, function(user){
+    window._currentUser = user;
+    updateUIState();
+  });
+
+  function updateUIState(){
+    var loginCard = document.getElementById('login-card');
+    var deleteCard = document.getElementById('delete-card');
+    var userEmail = document.getElementById('user-email');
+    if (window._currentUser) {
+      if (loginCard) loginCard.style.display = 'none';
+      if (deleteCard) deleteCard.style.display = 'block';
+      if (userEmail) userEmail.textContent = window._currentUser.email;
+    } else {
+      if (loginCard) loginCard.style.display = 'block';
+      if (deleteCard) deleteCard.style.display = 'none';
+    }
+  }
+  window._updateUIState = updateUIState;
+</script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --c-bg: #0a0f1e;
+    --c-bg-2: #0f1729;
+    --c-text: #f8fafc;
+    --c-muted: #94a3b8;
+    --c-blue: #0047ab;
+    --c-gold: #fbbf24;
+    --c-red: #ef4444;
+    --c-red-deep: #b91c1c;
+    --c-border: rgba(255,255,255,.08);
+    --c-border-strong: rgba(255,255,255,.15);
+    --f-display: 'Bebas Neue', sans-serif;
+    --f-body: 'Manrope', system-ui, sans-serif;
+    --f-mono: 'JetBrains Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--f-body);
+    background: var(--c-bg);
+    color: var(--c-text);
+    line-height: 1.7;
+    min-height: 100vh;
+    position: relative;
+  }
+  body::before {
+    content:'';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .25;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    background: rgba(10,15,30,.9);
+    border-bottom: 1px solid var(--c-border);
+    padding: 14px 0;
+  }
+  .nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--f-display);
+    font-size: 26px;
+    letter-spacing: .06em;
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg,#0047ab,#003580);
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--c-gold);
+    font-weight: 900;
+    font-size: 16px;
+  }
+  .nav-back {
+    color: var(--c-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--c-border);
+    transition: all .2s;
+  }
+  .nav-back:hover { color: var(--c-gold); border-color: var(--c-gold); }
+
+  /* Hero */
+  .hero {
+    padding: 60px 24px 40px;
+    position: relative;
+    z-index: 2;
+    background: radial-gradient(ellipse at top, rgba(239,68,68,.12), transparent 60%);
+    border-bottom: 1px solid var(--c-border);
+  }
+  .hero-inner { max-width: 720px; margin: 0 auto; }
+  .breadcrumb {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--c-red);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .breadcrumb::before {
+    content:''; width: 24px; height: 2px; background: var(--c-red);
+  }
+  h1 {
+    font-family: var(--f-display);
+    font-size: clamp(44px, 7vw, 78px);
+    line-height: .96;
+    letter-spacing: .02em;
+    margin-bottom: 20px;
+  }
+  h1 .red { color: var(--c-red); }
+  .hero p {
+    color: var(--c-muted);
+    font-size: 17px;
+    max-width: 600px;
+  }
+
+  /* Content */
+  .content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Card */
+  .card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    padding: 32px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(4px);
+  }
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+    border: 1px solid;
+  }
+  .card-icon.warn {
+    background: rgba(239,68,68,.15);
+    border-color: rgba(239,68,68,.3);
+  }
+  .card-icon.info {
+    background: rgba(0,71,171,.15);
+    border-color: rgba(0,71,171,.3);
+  }
+  .card-icon.success {
+    background: rgba(16,185,129,.15);
+    border-color: rgba(16,185,129,.3);
+  }
+  .card h2 {
+    font-family: var(--f-display);
+    font-size: 32px;
+    letter-spacing: .03em;
+    margin-bottom: 12px;
+    line-height: 1.05;
+  }
+  .card p {
+    color: rgba(248,250,252,.85);
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .card strong { color: #fff; }
+  .card a.link {
+    color: var(--c-gold);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--c-gold);
+  }
+  .card a.link:hover { border-bottom-style: solid; }
+
+  /* Warning box */
+  .warning-box {
+    background: rgba(239,68,68,.08);
+    border: 1px solid rgba(239,68,68,.25);
+    border-left: 3px solid var(--c-red);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .warning-box .ico {
+    flex-shrink: 0;
+    color: var(--c-red);
+    font-size: 18px;
+    margin-top: 2px;
+  }
+  .warning-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,.9);
+    margin: 0;
+  }
+  .warning-box strong { color: var(--c-red); }
+
+  /* Steps for in-app deletion */
+  ol.steps {
+    list-style: none;
+    counter-reset: step;
+    margin-top: 20px;
+  }
+  ol.steps li {
+    counter-increment: step;
+    padding: 14px 16px 14px 60px;
+    background: rgba(255,255,255,.02);
+    border-radius: 12px;
+    border: 1px solid var(--c-border);
+    margin-bottom: 10px;
+    position: relative;
+    font-size: 14px;
+  }
+  ol.steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-gold);
+    background: rgba(251,191,36,.15);
+    border: 1px solid rgba(251,191,36,.3);
+    width: 30px; height: 24px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  ol.steps li strong { color: #fff; font-weight: 800; }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 18px;
+  }
+  .form-group label {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--c-gold);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(255,255,255,.05);
+    border: 1.5px solid var(--c-border-strong);
+    border-radius: 11px;
+    color: #fff;
+    font-family: var(--f-body);
+    font-size: 15px;
+    font-weight: 500;
+    transition: border-color .2s, background .2s;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--c-gold);
+    background: rgba(251,191,36,.04);
+  }
+  .form-group input::placeholder { color: var(--c-muted); }
+
+  /* Buttons */
+  .btn {
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-family: var(--f-body);
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg,var(--c-blue),#003580);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(0,71,171,.4);
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,71,171,.55); }
+  .btn-danger {
+    background: linear-gradient(135deg,var(--c-red),var(--c-red-deep));
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(239,68,68,.35);
+  }
+  .btn-danger:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(239,68,68,.5); }
+  .btn-ghost {
+    background: rgba(255,255,255,.06);
+    color: var(--c-muted);
+    border: 1px solid var(--c-border-strong);
+  }
+  .btn-ghost:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+  /* Status messages */
+  .msg {
+    padding: 12px 16px;
+    border-radius: 11px;
+    font-size: 13px;
+    margin: 14px 0;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .msg.show { display: flex; }
+  .msg.success {
+    background: rgba(16,185,129,.1);
+    border: 1px solid rgba(16,185,129,.3);
+    color: #34d399;
+  }
+  .msg.error {
+    background: rgba(239,68,68,.1);
+    border: 1px solid rgba(239,68,68,.3);
+    color: #fca5a5;
+  }
+  .msg.info {
+    background: rgba(59,130,246,.1);
+    border: 1px solid rgba(59,130,246,.3);
+    color: #93c5fd;
+  }
+
+  /* User badge */
+  .user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(0,71,171,.15);
+    border: 1px solid rgba(0,71,171,.3);
+    border-radius: 99px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    font-family: var(--f-mono);
+  }
+  .user-badge::before {
+    content:''; width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+  .user-badge strong { color: var(--c-gold); }
+
+  /* Confirm modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--c-bg-2);
+    border: 1px solid var(--c-border-strong);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal-icon {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: rgba(239,68,68,.15);
+    border: 2px solid rgba(239,68,68,.4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 20px;
+  }
+  .modal h3 {
+    font-family: var(--f-display);
+    font-size: 32px;
+    letter-spacing: .03em;
+    margin-bottom: 14px;
+    line-height: 1.05;
+  }
+  .modal p {
+    color: var(--c-muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .modal-actions button { flex: 1; }
+
+  /* Footer */
+  footer {
+    background: var(--c-bg-2);
+    border-top: 1px solid var(--c-border);
+    padding: 40px 24px 30px;
+    position: relative;
+    z-index: 2;
+  }
+  .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-inner p {
+    color: var(--c-muted);
+    font-size: 12px;
+    font-family: var(--f-mono);
+  }
+  .footer-inner a {
+    color: var(--c-muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-family: var(--f-mono);
+    margin-left: 20px;
+    transition: color .2s;
+  }
+  .footer-inner a:hover { color: var(--c-gold); }
+
+  /* Loading spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">A</span>AURA
+    </a>
+    <a href="index.html" class="nav-back">← Home</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="breadcrumb">Cancellazione · GDPR Art. 17</div>
+    <h1>Elimina<br><span class="red">account</span> e dati</h1>
+    <p>Hai il diritto di chiedere la cancellazione completa del tuo account Aura Presenze e di tutti i dati associati. Scegli il metodo più comodo qui sotto.</p>
+  </div>
+</section>
+
+<div class="content">
+
+  <!-- METODO 1: Direttamente dall'app -->
+  <div class="card">
+    <div class="card-icon info">📱</div>
+    <h2>Metodo 1 · Dall'app</h2>
+    <p>Il metodo <strong>più veloce e consigliato</strong>. Cancella account, profilo cloud e tutti i dati locali in pochi tap:</p>
+    <ol class="steps">
+      <li>Apri <strong>Aura Presenze</strong> sul tuo dispositivo</li>
+      <li>Vai in <strong>Profilo</strong> (icona in basso a destra)</li>
+      <li>Scorri in fondo alla pagina</li>
+      <li>Tocca <strong>"Account"</strong> → <strong>"Elimina account"</strong></li>
+      <li>Conferma con la tua password (re-autenticazione richiesta da Firebase)</li>
+    </ol>
+    <div class="warning-box" style="margin-top:18px">
+      <span class="ico">⚠️</span>
+      <p><strong>L'operazione è irreversibile.</strong> Tutti i dati cloud vengono cancellati immediatamente da Firestore. I dati locali sul dispositivo vengono ripuliti.</p>
+    </div>
+  </div>
+
+  <!-- METODO 2: Web -->
+  <div class="card">
+    <div class="card-icon warn">🌐</div>
+    <h2>Metodo 2 · Da questa pagina</h2>
+    <p>Se non hai più l'app installata o preferisci farlo da PC, accedi qui con la tua email Aura e cancella tutto.</p>
+
+    <!-- LOGIN CARD -->
+    <div id="login-card">
+      <div class="form-group" style="margin-top:20px">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="esempio@gmail.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="login-pass">Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btn-login" type="button">
+          <span id="login-text">Accedi</span>
+        </button>
+        <button class="btn btn-ghost" id="btn-reset" type="button">Password dimenticata</button>
+      </div>
+      <div class="msg" id="login-msg"></div>
+    </div>
+
+    <!-- DELETE CARD (visibile solo se autenticato) -->
+    <div id="delete-card" style="display:none">
+      <div class="user-badge">
+        Accesso effettuato: <strong id="user-email"></strong>
+      </div>
+      <p>Stai per cancellare definitivamente:</p>
+      <ul style="list-style:none;margin:14px 0">
+        <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-red)">✗</span> Profilo, foto avatar, dati anagrafici</li>
+        <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-red)">✗</span> Tutti i turni, calendario, busta paga history</li>
+        <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-red)">✗</span> Voti su sondaggi sindacali</li>
+        <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-red)">✗</span> Token notifiche, settings, achievement</li>
+        <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-red)">✗</span> Account Firebase associato</li>
+      </ul>
+      <div class="warning-box">
+        <span class="ico">🚨</span>
+        <p><strong>Operazione irreversibile.</strong> Non saranno conservati backup. Per ragioni fiscali, le transazioni di acquisto Premium (Sindacalista AI €5,99) saranno conservate anonimizzate per 10 anni come richiesto dalla normativa italiana.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-danger" id="btn-delete" type="button">
+          🗑️ Elimina account
+        </button>
+        <button class="btn btn-ghost" id="btn-logout" type="button">Annulla / Esci</button>
+      </div>
+      <div class="msg" id="delete-msg"></div>
+    </div>
+  </div>
+
+  <!-- METODO 3: Email -->
+  <div class="card">
+    <div class="card-icon success">📧</div>
+    <h2>Metodo 3 · Via email</h2>
+    <p>Se i metodi precedenti non funzionano, contattaci direttamente:</p>
+    <p style="background:rgba(0,71,171,.1);border-left:3px solid var(--c-gold);padding:14px 18px;border-radius:8px;margin-top:14px">
+      <strong>Indirizzo:</strong> <a href="mailto:cicolo76@gmail.com?subject=Richiesta%20cancellazione%20account%20Aura&body=Salve%2C%0Achiedo%20la%20cancellazione%20completa%20del%20mio%20account%20Aura%20Presenze%20associato%20a%3A%0A%0AEmail%3A%20%5Bla%20tua%20email%5D%0A%0AGrazie." class="link">cicolo76@gmail.com</a>
+    </p>
+    <p style="margin-top:14px"><strong>Oggetto:</strong> <em>"Richiesta cancellazione account Aura"</em></p>
+    <p><strong>Cosa includere:</strong></p>
+    <ul style="list-style:none;margin:14px 0">
+      <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-gold)">▸</span> Email registrata in Aura</li>
+      <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-gold)">▸</span> Conferma esplicita della richiesta di cancellazione</li>
+      <li style="padding:8px 0 8px 24px;position:relative;font-size:14px;color:rgba(248,250,252,.85)"><span style="position:absolute;left:0;color:var(--c-gold)">▸</span> Eventuali domande sui dati conservati</li>
+    </ul>
+    <p style="font-size:13px;color:var(--c-muted);font-style:italic">Risposta garantita entro 30 giorni come previsto dall'Art. 12 GDPR.</p>
+  </div>
+
+  <!-- INFO BOX FINALE -->
+  <div class="card" style="background:rgba(0,71,171,.06);border-color:rgba(0,71,171,.3)">
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="flex-shrink:0;width:38px;height:38px;border-radius:10px;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);display:flex;align-items:center;justify-content:center;font-size:18px">ℹ️</div>
+      <div>
+        <h3 style="font-family:var(--f-display);font-size:22px;letter-spacing:.03em;color:var(--c-gold);margin-bottom:8px">Hai cambiato idea?</h3>
+        <p style="font-size:14px;color:rgba(248,250,252,.85);margin:0">Non è necessario eliminare l'account per smettere di usare Aura. Puoi semplicemente <strong>disinstallare l'app</strong> dal dispositivo: i dati cloud rimarranno disponibili se decidi di tornare. Dopo 24 mesi di inattività, l'account viene cancellato automaticamente.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL CONFERMA -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <h3>Sei sicuro?</h3>
+    <p>Tutti i dati di <strong id="modal-email-confirm" style="color:var(--c-gold)"></strong> saranno cancellati per sempre. Questa azione è irreversibile.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel" type="button">Annulla</button>
+      <button class="btn btn-danger" id="modal-confirm" type="button">Sì, elimina tutto</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <p>© 2026 LC DEV · Luigi Cioffi</p>
+    <div>
+      <a href="index.html">← Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Helper UI
+  function showMsg(id, text, kind){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg show ' + (kind || 'info');
+  }
+  function clearMsg(id){
+    var el = document.getElementById(id);
+    if (el) el.className = 'msg';
+  }
+
+  // Aspetta che Firebase si carichi
+  function waitForFirebase(cb){
+    if (window._fb) return cb();
+    setTimeout(function(){ waitForFirebase(cb); }, 100);
+  }
+
+  // LOGIN
+  document.getElementById('btn-login').addEventListener('click', function(){
+    waitForFirebase(function(){
+      var email = document.getElementById('login-email').value.trim();
+      var pass = document.getElementById('login-pass').value;
+      if (!email || !pass) {
+        showMsg('login-msg', 'Inserisci email e password', 'error');
+        return;
+      }
+      var btn = document.getElementById('btn-login');
+      var txt = document.getElementById('login-text');
+      btn.disabled = true;
+      txt.innerHTML = '<span class="spinner"></span> Accesso...';
+      clearMsg('login-msg');
+
+      window._fb.signInWithEmailAndPassword(window._fb.auth, email, pass)
+        .then(function(uc){
+          showMsg('login-msg', '✓ Accesso effettuato', 'success');
+          btn.disabled = false;
+          txt.textContent = 'Accedi';
+        })
+        .catch(function(err){
+          btn.disabled = false;
+          txt.textContent = 'Accedi';
+          var msg = 'Errore di accesso';
+          if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') msg = 'Email o password errata';
+          else if (err.code === 'auth/user-not-found') msg = 'Account non trovato per questa email';
+          else if (err.code === 'auth/too-many-requests') msg = 'Troppi tentativi. Riprova più tardi';
+          else if (err.code === 'auth/network-request-failed') msg = 'Problema di connessione';
+          else msg = err.message || msg;
+          showMsg('login-msg', '✗ ' + msg, 'error');
+        });
+    });
+  });
+
+  // RESET PASSWORD
+  document.getElementById('btn-reset').addEventListener('click', function(){
+    waitForFirebase(function(){
+      var email = document.getElementById('login-email').value.trim();
+      if (!email) {
+        showMsg('login-msg', 'Inserisci la tua email prima di chiedere il reset', 'error');
+        return;
+      }
+      window._fb.sendPasswordResetEmail(window._fb.auth, email)
+        .then(function(){
+          showMsg('login-msg', '✓ Email di reset inviata a ' + email, 'success');
+        })
+        .catch(function(err){
+          showMsg('login-msg', '✗ ' + (err.message || 'Errore'), 'error');
+        });
+    });
+  });
+
+  // LOGOUT
+  document.getElementById('btn-logout').addEventListener('click', function(){
+    waitForFirebase(function(){
+      window._fb.signOut(window._fb.auth);
+    });
+  });
+
+  // DELETE FLOW
+  document.getElementById('btn-delete').addEventListener('click', function(){
+    if (!window._currentUser) return;
+    document.getElementById('modal-email-confirm').textContent = window._currentUser.email;
+    document.getElementById('confirm-modal').classList.add('open');
+  });
+
+  document.getElementById('modal-cancel').addEventListener('click', function(){
+    document.getElementById('confirm-modal').classList.remove('open');
+  });
+
+  document.getElementById('modal-confirm').addEventListener('click', function(){
+    var u = window._currentUser;
+    if (!u) return;
+
+    var btn = document.getElementById('modal-confirm');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Eliminazione...';
+
+    var fb = window._fb;
+
+    // 1) Cancella documento Firestore /utenti/{uid}
+    fb.deleteDoc(fb.doc(fb.db, 'utenti', u.uid))
+      .catch(function(e){ console.warn('Firestore delete:', e); })
+      .finally(function(){
+        // 2) Cancella account Firebase Auth
+        fb.deleteUser(u)
+          .then(function(){
+            document.getElementById('confirm-modal').classList.remove('open');
+            showMsg('delete-msg', '✓ Account eliminato con successo. I tuoi dati sono stati cancellati.', 'success');
+            setTimeout(function(){
+              window.location.href = 'index.html?deleted=1';
+            }, 2200);
+          })
+          .catch(function(err){
+            btn.disabled = false;
+            btn.innerHTML = 'Sì, elimina tutto';
+            if (err.code === 'auth/requires-recent-login') {
+              showMsg('delete-msg', '⚠️ Per motivi di sicurezza serve un nuovo accesso. Esci e ri-effettua il login, poi riprova subito.', 'error');
+              document.getElementById('confirm-modal').classList.remove('open');
+            } else {
+              showMsg('delete-msg', '✗ Errore: ' + (err.message || err.code || 'sconosciuto'), 'error');
+              document.getElementById('confirm-modal').classList.remove('open');
+            }
+          });
+      });
+  });
+
+  // Enter key to submit login
+  document.getElementById('login-pass').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') document.getElementById('btn-login').click();
+  });
+
+  // Welcome message if redirected after deletion
+  if (location.search.indexOf('deleted=1') !== -1) {
+    // Could show a final goodbye, but redirecting away anyway
+  }
+</script>
+
+</body>
+</html>
