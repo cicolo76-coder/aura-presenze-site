@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Presenze — anteprima</title>
+<meta name="claude:search" content="Anteprima del sito di un'app per operai metalmeccanici, con animazioni guidate dallo scorrimento: scorrendo, il telefono si compone pezzo per pezzo, il cedolino si scrive voce per voce, una busta PDF viene insegnata con dei tocchi, un assistente risponde in chat e le funzioni scorrono di lato. Fondo blu notte, accenti ambra, titoli Bebas Neue. Simile alle landing page di prodotto in stile scrollytelling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: diretto, da collega a collega, come il sito di adesso.
+   IDEA: l'app che si monta sotto le dita — ogni scena è un pezzo che arriva al suo posto.
+   PICTURE: il telefono che si compone, il cedolino che si scrive, le funzioni che sfilano.
+   COLOUR and TYPE: i colori del sito di Aura (notte, blu Stellantis, ambra); Bebas Neue + Manrope.
+   LAYOUT: scene fissate a tutto schermo; dentro, testo e oggetto affiancati, impilati sotto 800px. */
+:root{color-scheme:dark;--bg:#0a0f1e;--bg2:#0f1729;--bg3:#1a2236;--ink:#f8fafc;--mut:#94a3b8;--blue:#0047ab;--blue2:#3b7ddd;--amb:#fbbf24;--line:rgba(148,163,184,.16)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(40px,6vw,72px)}
+a{color:inherit}
+.mut{color:var(--mut)}
+.amb{color:var(--amb)}
+.bar{position:fixed;inset:0 0 auto;height:3px;z-index:50;background:var(--amb);transform-origin:0 50%;transform:scaleX(0)}
+nav{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);background:linear-gradient(var(--bg),rgba(10,15,30,0))}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bebas Neue";font-size:26px;text-decoration:none}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--blue);color:var(--amb);font-size:24px;font-weight:400}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--amb);color:#111;font-weight:800;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Scene fissate: la sezione è alta, il contenuto resta incollato e si anima con lo scorrimento */
+.scene{position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;align-items:center;padding:72px max(5vw,16px) 24px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;max-width:1240px;margin:0 auto;width:100%}
+[data-a]{will-change:transform,opacity}
+
+/* 1 — il telefono */
+.hero h1{font-size:clamp(46px,7.4vw,104px)}
+.hero p{max-width:34em;margin:18px 0 26px;font-size:17px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.glow{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(0,71,171,.55),transparent);left:50%;top:50%;translate:-50% -50%;opacity:calc(.35 + var(--p,0)*.65);pointer-events:none}
+.phone{position:relative;justify-self:center;width:min(300px,64vw);aspect-ratio:9/18.5;max-height:72svh;border-radius:42px;padding:12px;background:#05070f;box-shadow:0 0 0 2px #2a3550,0 40px 80px rgba(0,0,0,.6),inset 0 0 0 1px #3a4766}
+.scr{height:100%;border-radius:32px;background:var(--bg2);padding:34px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative}
+.scr::before{content:"";position:absolute;top:9px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:12px;background:#05070f}
+.tag{font-size:11px;font-weight:700;color:var(--amb);text-transform:uppercase;letter-spacing:.06em}
+.hi{font-size:19px;font-weight:800}
+.card{background:var(--bg3);border-radius:16px;padding:12px;border:1px solid var(--line)}
+.card small{display:block;color:var(--mut);font-size:11px}
+.card .v{font-family:"Bebas Neue";font-size:34px;line-height:1}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini .v{font-size:26px}
+.meter{height:8px;border-radius:9px;background:#0b1222;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--amb));border-radius:9px}
+.tabs{margin-top:auto;display:flex;justify-content:space-around;padding:8px 0 2px;border-top:1px solid var(--line)}
+.tabs span{width:22px;height:4px;border-radius:4px;background:#2a3550}.tabs span:first-child{background:var(--amb)}
+
+/* 2 — il cedolino */
+.slip{justify-self:center;width:min(440px,100%);background:#f6f3ea;color:#1b1f2a;border-radius:6px;padding:22px 22px 18px;box-shadow:0 30px 70px rgba(0,0,0,.5);font-size:14px;rotate:-1.5deg}
+.slip h3{font:800 13px Manrope;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;border-bottom:2px solid #1b1f2a;padding-bottom:8px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #c9c2b0}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.neg b{color:#a1261b}
+.bands{display:grid;gap:6px;margin:10px 0 4px}
+.band{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:12px;font-weight:700}
+.band .meter{background:#e4ddcb;margin:0}.band .meter i{background:#0047ab}
+.net{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:12px 14px;border-radius:6px;background:#0a0f1e;color:#fff}
+.net .big{font-size:40px;color:var(--amb)}
+.note{font-size:12px;color:#6b6656;margin-top:8px}
+
+/* 3 — le funzioni sfilano di lato */
+.feat .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:28px}
+.feat header{max-width:1240px;margin:0 auto;width:100%}
+.track{display:flex;gap:20px;width:max-content;justify-self:start}
+.fc{width:min(78vw,330px);min-height:300px;padding:26px;border-radius:24px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px;transition:border-color .3s}
+.fc svg{width:44px;height:44px;stroke:var(--amb);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fc h3{font-size:22px;line-height:1.2}
+.fc small{color:var(--blue2);font-weight:700;font-size:13px}
+.fc.on{border-color:var(--amb)}
+.fc.new{border-style:dashed;border-color:var(--amb);background:rgba(251,191,36,.06)}
+
+/* 4 — tre passi */
+.steps{position:relative;display:grid;gap:clamp(18px,4vh,40px);padding-left:42px}
+.rail{position:absolute;left:12px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+.rail i{display:block;width:100%;height:0;background:var(--amb);border-radius:3px}
+.st{position:relative}
+.st::before{content:attr(data-k);position:absolute;left:-42px;top:0;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:3px solid var(--amb);font-weight:800;font-size:13px}
+.st h3{font-size:22px}
+
+/* 5 — premium */
+.prem .stick{perspective:1200px}
+.pcard{justify-self:center;width:min(440px,100%);border-radius:28px;padding:30px;background:linear-gradient(160deg,#0c3a86,#0a1d44 60%,#0a0f1e);border:1px solid rgba(251,191,36,.35);box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.price{font-family:"Bebas Neue";font-size:clamp(72px,11vw,120px);line-height:.9;color:var(--amb);margin:10px 0}
+.pcard ul{list-style:none;display:grid;gap:10px;margin:18px 0 24px}
+.pcard li{display:grid;grid-template-columns:24px 1fr;gap:10px}
+.pcard li::before{content:"";width:20px;height:20px;margin-top:2px;border-radius:50%;background:var(--amb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' stroke='%23111' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+
+/* sezioni normali: entrano dal basso */
+.plain{padding:clamp(64px,10vw,140px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.final{text-align:center}
+.final .big{font-size:clamp(56px,10vw,140px)}
+.final .w{display:inline-block}
+.final p{max-width:36em;margin:20px auto 30px}
+footer{border-top:1px solid var(--line);padding:30px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;color:var(--mut);font-size:14px}
+.ld{animation:ld .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.12s)}
+@keyframes ld{from{opacity:0;transform:translateY(30px)}}
+.hint{position:absolute;left:50%;bottom:18px;translate:-50% 0;font-size:13px;font-weight:700;color:var(--mut);opacity:calc(1 - var(--p,0)*8);animation:hb 1.6s ease-in-out infinite}
+@keyframes hb{50%{transform:translateY(6px)}}
+
+/* Insegna la busta */
+.pdf{position:relative;justify-self:center;width:min(420px,100%);background:#fff;color:#1b1f2a;border-radius:8px;padding:18px 20px 16px;box-shadow:0 30px 70px rgba(0,0,0,.5);font-size:14px}
+.pdf .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#555;border-bottom:1px solid #ddd;padding-bottom:8px;margin-bottom:6px}
+.pdf .top b{background:#c62828;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px}
+.pr{position:relative;display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px solid #eee}
+.pr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr.netto{font-weight:800;font-size:16px;border-bottom:0;margin-top:4px}
+.hl{position:absolute;inset:0;border-radius:6px;background:rgba(251,191,36,.28);box-shadow:inset 0 0 0 2px var(--amb);pointer-events:none}
+.lb{position:absolute;left:58%;top:50%;translate:-50% -50%;background:var(--amb);color:#111;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tap{position:absolute;width:46px;height:46px;border-radius:50%;border:3px solid var(--amb);background:rgba(251,191,36,.25);pointer-events:none}
+.learn{position:absolute;left:50%;bottom:-22px;translate:-50% 0;display:flex;gap:8px;align-items:center;white-space:nowrap;background:#0a0f1e;color:#fff;border:1px solid var(--amb);padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700}
+.learn small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.learn{bottom:-34px;border-radius:18px}
+.learn i{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:none}
+.how{list-style:none;display:grid;gap:12px;margin-top:20px;max-width:30em}
+.how li{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.how li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--amb);font-weight:800;font-size:13px}
+/* Auretto */
+.chat{justify-self:center;width:min(400px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.chat header{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.av{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--amb) 45%,#b7791f);box-shadow:0 0 22px rgba(251,191,36,.45);flex:none}
+.chat header small{display:block;color:var(--mut);font-size:12px}
+.msg{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.4}
+.msg.u{align-self:flex-end;background:var(--blue);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--bg3);border-bottom-left-radius:4px}
+.chat .note{color:var(--mut);margin:0;text-align:center}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:28px}
+.news div{padding:20px;border-radius:18px;background:var(--bg2);border:1px solid var(--line)}
+.news b{display:block;font-size:17px;margin-bottom:4px}
+.ver{display:inline-block;margin-bottom:12px;padding:4px 12px;border-radius:999px;background:rgba(251,191,36,.12);color:var(--amb);font-weight:800;font-size:13px}
+.pv{position:fixed;right:12px;bottom:12px;z-index:60;background:var(--amb);color:#111;font-weight:800;font-size:13px;padding:8px 12px;border-radius:999px}
+
+@media(max-width:800px){
+  .duo{grid-template-columns:minmax(0,1fr);gap:18px}
+  .stick{align-content:center}
+  .hero h1{font-size:clamp(40px,11vw,60px)}
+  .hero p{font-size:15px;margin:10px 0 14px}
+  .hero .cta{display:none}
+  .phone{width:auto;height:48svh;max-height:none}
+  .scr{padding:28px 10px 10px;gap:7px;border-radius:28px}.phone{border-radius:36px;padding:9px}
+  .card{padding:9px}.card .v{font-size:28px}.mini .v{font-size:22px}
+  .slip{font-size:13px;padding:16px}.row{padding:5px 0}.net .big{font-size:32px}
+  .s2 .txt p{display:none}
+  .fc{min-height:260px}
+  .prem p{display:none}.price{font-size:60px;margin:4px 0}.pcard{padding:20px}.pcard ul{gap:6px;margin:8px 0 14px;font-size:14px}
+  .hint{display:none}
+  .s3 .txt p,.s3 .how,.s4 .txt p{display:none}
+  .pdf{font-size:13px;padding:14px}.pr{padding:6px 5px}
+  .msg{font-size:13px;padding:8px 11px}.chat{padding:12px;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene{height:auto!important}.stick{position:relative;height:auto;min-height:100svh}
+  .feat .track{overflow-x:auto;width:auto;scroll-snap-type:x mandatory}.fc{flex:none;scroll-snap-align:start}
+  .rv{opacity:1;transform:none;transition:none}.ld,.hint{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<nav><a class="logo" href="#top"><b>A</b>AURA</a><a class="btn" href="https://play.google.com/store/search?q=aura%20presenze&c=apps">Scarica</a></nav>
+
+<!-- 1. Il telefono si compone -->
+<section class="scene hero" data-scene style="height:260vh" id="top">
+  <div class="stick">
+    <div class="glow"></div>
+    <div class="duo">
+      <div>
+        <h1><span class="ld" style="--i:0">La tua busta paga,</span><br><span class="ld" style="--i:1">i tuoi diritti.</span><br><span class="amb ld" style="--i:2">In una sola app.</span></h1>
+        <p class="mut ld" style="--i:3">Aura Presenze calcola lo stipendio netto con l'IRPEF 2026 e il CCNL Metalmeccanici, tiene il conto di ferie, PAR, Legge 104 e malattia, e ha Auretto, l'assistente a cui chiedi tutto della busta paga.</p>
+        <div class="cta ld" style="--i:4"><a class="btn" href="https://play.google.com/store/search?q=aura%20presenze&c=apps">Scarica gratis</a><a class="btn ghost" href="#funzioni">Cosa fa</a></div>
+      </div>
+      <div class="phone ld" style="--i:2">
+        <div class="scr">
+          <div><div class="tag">Riepilogo ore</div><div class="hi">Buongiorno, Luigi.</div></div>
+          <div class="card" data-a=".02 .2" data-f="40 0 6"><small>Ore lavorate</small><div class="v"><span data-n="72" data-d="1" data-a=".06 .4">0</span>h <span class="mut" style="font-size:18px">/ 168h</span></div>
+            <div class="meter"><i data-w="65" data-a=".12 .5"></i></div><small style="margin-top:6px">Avanzamento del mese</small></div>
+          <div class="mini">
+            <div class="card" data-a=".12 .3" data-f="-40 10 -8"><small>Ferie residue</small><div class="v"><span data-n="22" data-a=".16 .4">0</span> gg</div></div>
+            <div class="card" data-a=".18 .36" data-f="40 10 8"><small>Straordinari</small><div class="v">+<span data-n="6" data-a=".22 .46">0</span>h</div></div>
+            <div class="card" data-a=".24 .42" data-f="-40 20 -6"><small>Giorni lavorati</small><div class="v"><span data-n="9" data-a=".28 .52">0</span>/22</div></div>
+            <div class="card" data-a=".3 .48" data-f="40 20 6"><small>Legge 104</small><div class="v"><span data-n="1" data-a=".34 .58">0</span>/3</div></div>
+          </div>
+          <div class="tabs" data-a=".4 .6" data-f="0 20"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="hint">Scorri ↓</div>
+  </div>
+</section>
+
+<!-- 2. Il cedolino si scrive -->
+<section class="scene s2" data-scene style="height:280vh">
+  <div class="stick">
+    <div class="duo">
+      <div class="txt">
+        <h2 data-a="0 .14" data-f="-10 0">La busta paga,<br><span class="amb">voce per voce.</span></h2>
+        <p class="mut" style="margin-top:16px;max-width:30em" data-a=".06 .2" data-f="-6 0">Scaglioni 23/33/43%, cuneo fiscale 2026, detrazioni dell'articolo 13 del TUIR, addizionali della tua regione e del tuo comune. Aura fa il conto, e ti dice da dove viene ogni euro.</p>
+      </div>
+      <div class="slip" data-a="0 .2" data-f="20 10 6 .9">
+        <h3><span>Cedolino · esempio</span><span>Novembre</span></h3>
+        <div class="row" data-a=".18 .28" data-f="6 0"><span>Retribuzione lorda</span><b>€ <span data-n="2150" data-d="2" data-a=".18 .32">0</span></b></div>
+        <div class="row neg" data-a=".26 .36" data-f="6 0"><span>Contributi INPS 9,19%</span><b>− € <span data-n="197.59" data-d="2" data-a=".26 .4">0</span></b></div>
+        <div class="bands" data-a=".34 .44" data-f="6 0">
+          <div class="band"><span>23%</span><div class="meter"><i data-w="84" data-a=".36 .52"></i></div></div>
+          <div class="band"><span>33%</span><div class="meter"><i data-w="0" data-a=".4 .56"></i></div></div>
+          <div class="band"><span>43%</span><div class="meter"><i data-w="0" data-a=".44 .6"></i></div></div>
+        </div>
+        <div class="row neg" data-a=".46 .56" data-f="6 0"><span>IRPEF netta</span><b>− € <span data-n="255.03" data-d="2" data-a=".46 .6">0</span></b></div>
+        <div class="row neg" data-a=".54 .64" data-f="6 0"><span>Addizionali reg. e com.</span><b>− € <span data-n="51.35" data-d="2" data-a=".54 .68">0</span></b></div>
+        <div class="net" data-a=".64 .76" data-f="0 8 0 .9"><span>Netto stimato</span><span class="big">€ <span data-n="1646.03" data-d="2" data-a=".66 .9">0</span></span></div>
+        <div class="note">Cifre di esempio, per mostrare il calcolo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2b. Insegna all'app la tua busta -->
+<section class="scene s3" data-scene style="height:320vh" id="insegna">
+  <div class="stick">
+    <div class="duo">
+      <div class="txt">
+        <span class="ver" data-a="0 .08" data-f="0 3">Nuovo nella 7.3</span>
+        <h2 data-a="0 .12" data-f="-10 0">Insegna all'app<br><span class="amb">la tua busta.</span></h2>
+        <ol class="how">
+          <li data-a=".08 .18" data-f="-6 0"><span>1</span><p>Carichi la busta paga in PDF.</p></li>
+          <li data-a=".22 .32" data-f="-6 0"><span>2</span><p>Se non viene riconosciuta, tocchi una volta il netto e le altre voci.</p></li>
+          <li data-a=".62 .72" data-f="-6 0"><span>3</span><p>Dal mese dopo la legge da sola. Lo schema resta sul tuo telefono.</p></li>
+        </ol>
+      </div>
+      <div class="pdf" data-a="0 .14" data-f="0 30 4 .85">
+        <div class="top"><span>busta_ottobre.pdf</span><b>PDF</b></div>
+        <div class="pr"><span>Periodo: 10/2026</span><b></b><div class="hl" data-a=".5 .58" data-f="0 0"></div><span class="lb" data-a=".52 .6" data-f="0 0 0 .6">Mese: ottobre 2026</span></div>
+        <div class="pr"><span>Paga base</span><b>1.890,00</b><div class="hl" data-a=".36 .44" data-f="0 0"></div><span class="lb" data-a=".38 .46" data-f="0 0 0 .6">Lordo</span></div>
+        <div class="pr"><span>Straordinari</span><b>260,00</b><div class="hl" data-a=".4 .48" data-f="0 0"></div><span class="lb" data-a=".42 .5" data-f="0 0 0 .6">Straordinari</span></div>
+        <div class="pr"><span>Totale trattenute</span><b>−503,97</b><div class="hl" data-a=".44 .52" data-f="0 0"></div><span class="lb" data-a=".46 .54" data-f="0 0 0 .6">Trattenute</span></div>
+        <div class="pr netto"><span>NETTO DEL MESE</span><b>1.646,03</b><div class="hl" data-a=".26 .32" data-f="0 0"></div><span class="lb" data-a=".28 .34" data-f="0 0 0 .6">Netto ✓</span>
+          <div class="tap" style="right:30px;top:-6px" data-a=".2 .26" data-f="0 0 0 2" data-z=".3 .36"></div></div>
+        <div class="learn" data-a=".68 .8" data-f="0 4 0 .8"><i></i><span>Imparata: da novembre la legge da sola<small>Lo schema resta sul tuo telefono</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2c. Auretto -->
+<section class="scene s4" data-scene style="height:300vh" id="auretto">
+  <div class="stick">
+    <div class="duo">
+      <div class="txt">
+        <h2 data-a="0 .12" data-f="-10 0">Auretto.<br><span class="amb">Chiedigli tutto.</span></h2>
+        <p class="mut" style="margin-top:16px;max-width:30em" data-a=".06 .18" data-f="-6 0">L'assistente di Aura conosce la tua busta paga. Quando arriva lo stipendio, perché questo mese è diverso, quante tasse hai pagato: lo chiedi come lo chiederesti a un collega.</p>
+      </div>
+      <div class="chat" data-a="0 .14" data-f="0 20 -4 .9">
+        <header><div class="av"></div><div><b>Auretto</b><small>conosce la tua busta</small></div></header>
+        <div class="msg u" data-a=".14 .22" data-f="6 0">Quando mi arriva lo stipendio?</div>
+        <div class="msg a" data-a=".24 .32" data-f="-6 0">Il 27 novembre, come ogni mese. Netto stimato: 1.646 €.</div>
+        <div class="msg u" data-a=".38 .46" data-f="6 0">Perché a ottobre ho preso di più?</div>
+        <div class="msg a" data-a=".48 .56" data-f="-6 0">Avevi 12 ore di straordinario in più: circa 160 € lordi.</div>
+        <div class="msg u" data-a=".62 .7" data-f="6 0">Quante tasse ho pagato quest'anno?</div>
+        <div class="msg a" data-a=".72 .8" data-f="-6 0">Da gennaio a ottobre 2.550 € di IRPEF e 513 € di addizionali.</div>
+        <p class="note" data-a=".8 .88" data-f="0 0">Conversazione di esempio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Le funzioni sfilano -->
+<section class="scene feat" data-scene style="height:420vh" id="funzioni">
+  <div class="stick">
+    <header><h2 data-a="0 .08" data-f="0 6">Tutto in un'app.<br><span class="amb">Per chi conosce il valore di ogni ora.</span></h2></header>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+
+<!-- 4. Tre passi -->
+<section class="scene" data-scene style="height:240vh">
+  <div class="stick">
+    <div class="duo">
+      <h2 data-a="0 .12" data-f="-10 0">Tre passi.<br><span class="amb">Poi fa tutto Aura.</span></h2>
+      <div class="steps">
+        <div class="rail"><i data-h="100" data-a=".1 .85"></i></div>
+        <div class="st" data-k="1" data-a=".12 .3" data-f="8 0"><h3>Configura il profilo</h3><p class="mut">RAL, CCNL, addizionali. Una volta sola.</p></div>
+        <div class="st" data-k="2" data-a=".4 .58" data-f="8 0"><h3>Segna i turni</h3><p class="mut">Tocchi il giorno e scegli il turno. Straordinari, note e permessi con una pressione lunga.</p></div>
+        <div class="st" data-k="3" data-a=".68 .86" data-f="8 0"><h3>Aura calcola</h3><p class="mut">Busta paga, ferie residue, permessi 104. Sempre aggiornati.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Premium -->
+<section class="scene prem" data-scene style="height:240vh" id="premium">
+  <div class="stick">
+    <div class="duo">
+      <div>
+        <h2 data-a="0 .14" data-f="-10 0">Il Sindacalista AI,<br><span class="amb">quando ti serve.</span></h2>
+        <p class="mut" style="margin-top:16px;max-width:30em" data-a=".06 .2" data-f="-6 0">Un solo acquisto, per sempre. Niente abbonamenti, niente sorprese.</p>
+      </div>
+      <div class="pcard" data-a="0 .3" data-f="0 20 -14 .8">
+        <div class="tag">Premium · una tantum</div>
+        <div class="price">€ <span data-n="5.99" data-d="2" data-a=".25 .5">0</span></div>
+        <ul>
+          <li data-a=".4 .5" data-f="6 0">Chat illimitata sul tuo contratto</li>
+          <li data-a=".46 .56" data-f="6 0">Carichi il PDF del CCNL e l'AI risponde con le clausole</li>
+          <li data-a=".52 .62" data-f="6 0">La busta paga spiegata voce per voce</li>
+          <li data-a=".58 .68" data-f="6 0">31 corsi di formazione sindacale</li>
+          <li data-a=".64 .74" data-f="6 0">Niente video pubblicitari</li>
+        </ul>
+        <a class="btn" href="https://play.google.com/store/search?q=aura%20presenze&c=apps" data-a=".76 .88" data-f="0 4">Sblocca Premium</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Novità 7.3 -->
+<section class="plain">
+  <span class="ver rv">Versione 7.3</span>
+  <h2 class="rv">Cosa c'è di nuovo.</h2>
+  <div class="news">
+    <div class="rv"><b>Auretto</b><span class="mut">L'assistente a cui chiedi tutto della busta paga: stipendio, tasse, differenze tra un mese e l'altro.</span></div>
+    <div class="rv"><b>Insegna all'app la tua busta</b><span class="mut">Se il PDF non viene riconosciuto, tocchi una volta il netto e le voci. Dal mese dopo lo legge da sola, e lo schema resta sul telefono.</span></div>
+    <div class="rv"><b>Il mese, in ogni formato</b><span class="mut">Riconosciuto anche quando la busta scrive «Periodo: 10/2026».</span></div>
+    <div class="rv"><b>Effetti grafici nuovi</b><span class="mut">L'app si muove meglio, schermata per schermata.</span></div>
+  </div>
+</section>
+
+<!-- 6. Chiusura -->
+<section class="plain final">
+  <div class="big"><span class="w rv">Più</span> <span class="w rv">siamo,</span> <span class="w rv amb">più</span> <span class="w rv amb">contiamo.</span></div>
+  <p class="mut rv">Aura cresce grazie agli operai che la passano ad altri operai. Niente abbonamenti nascosti, niente vendita di dati.</p>
+  <a class="btn rv" href="https://play.google.com/store/search?q=aura%20presenze&c=apps">Scarica gratis su Google Play</a>
+</section>
+<footer><span>© 2026 LC DEV · Luigi Cioffi · Pomigliano d'Arco (NA) · v7.3</span><span>Privacy · Elimina account · Supporto</span></footer>
+<div class="pv">ANTEPRIMA</div>
+
+<script>
+{
+const F = [
+  ['M4 6h16v12H4z M4 10h16 M8 14h3','Busta paga','Calcolo IRPEF 2026','Netto stimato con scaglioni, cuneo fiscale, detrazioni e addizionali aggiornate.'],
+  ['M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h2 M12 13h2 M8 16h2','Calendario','Turni e presenze','Mattina, pomeriggio, notte, centrale, ferie, PAR, 104, malattia, sciopero. Legati alla busta paga.'],
+  ['M12 3v18 M5 7h14 M5 7l-3 7h6z M19 7l-3 7h6z','Legge 104','Permessi contati da soli','I 3 giorni al mese, il residuo annuo e le 10 ore in più della L.106/2025.'],
+  ['M12 3a8 8 0 018 8c0 4.4-3.6 8-8 8l-5 2 1-3.6A8 8 0 0112 3z M9 11h.01 M12 11h.01 M15 11h.01','Auretto','L\'assistente della busta','Gli chiedi quando arriva lo stipendio, perché è cambiato, quante tasse paghi.'],
+  ['M6 3h9l4 4v14H6z M15 3v4h4 M9 13l2 2 4-4','Busta in PDF','La legge da sola','Carichi il PDF. Se è nuova, le insegni le voci una volta e dal mese dopo fa da sé.'],
+  ['M5 5h14v10H9l-4 4z M9 9h6 M9 12h4','Sindacalista AI','Risponde sul contratto','Carichi il CCNL in PDF e fai domande in italiano. Premium, € 5,99 una volta.'],
+  ['M12 3a6 6 0 016 6c0 5-6 12-6 12S6 14 6 9a6 6 0 016-6z M12 9h.01','Ferie e PAR','Maturazione in tempo reale','Ferie maturate, PAR/ROL e residui secondo il tuo CCNL.'],
+  ['M4 20V10 M10 20V4 M16 20v-7 M22 20H2','Storico','L\'anno in grafici','Ore, straordinari, ferie usate e il bilancio lavoro-vita del mese.'],
+  ['M4 5h12v14H6a2 2 0 01-2-2z M16 9h4v8a2 2 0 01-4 0 M7 9h6 M7 12h6 M7 15h4','News sindacali','Dai sindacati, nell\'app','FIM CISL, FIOM CGIL, UILM UIL, FISMIC: comunicati, sondaggi e adesioni.'],
+];
+const track = document.getElementById('track');
+track.innerHTML = F.map((f,i)=>`<article class="fc"><svg viewBox="0 0 24 24"><path d="${f[0]}"/></svg><small>${f[1]}</small><h3>${f[2]}</h3><p class="mut">${f[3]}</p></article>`).join('');
+const cards = [...track.children];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = v => v<0?0:v>1?1:v;
+const ease = t => 1-Math.pow(1-t,3);
+const fmt = (n,d) => n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const scenes = [...document.querySelectorAll('[data-scene]')].map(s => ({
+  s,
+  els: [...s.querySelectorAll('[data-a]')].map(e => {
+    const [a,b] = e.dataset.a.split(' ').map(Number);
+    const [x=0,y=0,r=0,k=1] = (e.dataset.f||'').split(' ').filter(Boolean).map(Number);
+    return {e,a,b,x,y,r,k,n:e.dataset.n,w:e.dataset.w,h:e.dataset.h,d:+(e.dataset.d||0),move:!!e.dataset.f, z:e.dataset.z?e.dataset.z.split(' ').map(Number):null, last:-1};
+  })
+}));
+
+function paint(){
+  const H = innerHeight;
+  const doc = document.documentElement;
+  document.getElementById('bar').style.transform = `scaleX(${scrollY/(doc.scrollHeight-H)})`;
+  for (const sc of scenes){
+    const r = sc.s.getBoundingClientRect();
+    if (r.bottom < -H || r.top > H*2) continue;
+    const p = reduce ? 1 : clamp(-r.top/(r.height-H));
+    sc.s.style.setProperty('--p', p);
+    for (const o of sc.els){
+      const t = ease(clamp((p-o.a)/(o.b-o.a)));
+      const key = o.z ? t+p : t; if (key === o.last) continue; o.last = key;
+      if (o.n !== undefined) o.e.textContent = fmt(+o.n*t, o.d);
+      else if (o.w !== undefined) o.e.style.width = (+o.w*t)+'%';
+      else if (o.h !== undefined) o.e.style.height = (+o.h*t)+'%';
+      if (o.move){
+        const u = 1-t;
+        o.e.style.transform = `translate(${o.x*u}vw,${o.y*u}vh) rotate(${o.r*u}deg) scale(${o.k+(1-o.k)*t})`;
+        o.e.style.opacity = o.z ? t*(1-ease(clamp((p-o.z[0])/(o.z[1]-o.z[0])))) : t;
+      }
+    }
+    if (sc.s.classList.contains('feat') && !reduce){
+      const span = track.scrollWidth - innerWidth + 32;
+      const q = clamp((p-.08)/.9);
+      track.style.transform = `translateX(${-span*q}px)`;
+      const mid = innerWidth/2;
+      cards.forEach(c => {
+        const b = c.getBoundingClientRect();
+        const dist = Math.min(1, Math.abs(b.left+b.width/2-mid)/innerWidth);
+        c.style.transform = `scale(${1-dist*.12}) rotate(${(b.left+b.width/2-mid)/innerWidth*6}deg)`;
+        c.style.opacity = 1-dist*.5;
+        c.classList.toggle('on', dist<.18);
+      });
+    }
+  }
+}
+let ticking = false;
+const ask = () => { if (!ticking){ ticking = true; requestAnimationFrame(()=>{ ticking=false; paint(); }); } };
+addEventListener('scroll', ask, {passive:true});
+addEventListener('resize', ask);
+paint();
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.2});
+document.querySelectorAll('.rv').forEach((el,i) => { el.style.transitionDelay = (i%4)*.12+'s'; io.observe(el); });
+}
+</script>
+</body>
+</html>
